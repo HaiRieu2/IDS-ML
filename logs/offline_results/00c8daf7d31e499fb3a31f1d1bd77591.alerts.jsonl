@@ -1,1 +1,0 @@
-{"alert_id": "A011", "timestamp": "2026-10-18T02:02:05.121739+00:00", "src_ip": "154.49.2.126", "attack_type": "HTTP slow", "engine": "machine learning", "severity": "high", "evidence": "HTTP slow (model confidence=0.867)"}

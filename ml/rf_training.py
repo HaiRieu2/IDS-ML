@@ -66,7 +66,7 @@ def main():
     print("y_test :", y_test.shape)
 
     model = RandomForestClassifier(
-        n_estimators=200,
+        n_estimators=160,
         criterion="gini",
         class_weight="balanced",
         min_samples_split=5,
