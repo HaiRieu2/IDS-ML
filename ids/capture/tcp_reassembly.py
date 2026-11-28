@@ -13,8 +13,7 @@ _STATUS_RE = re.compile(rb"^HTTP/\d(?:\.\d)?\s+(\d{3})")
 
 
 class TCPStreamReassembler:
-    """Reorder TCP payload per direction and extract complete HTTP messages."""
-
+   
     # Gioi han buffer moi chieu, tranh phinh bo nho neu goi tin lien tuc
     # khong bao gio tao thanh 1 HTTP message hop le (VD flood rac).
     MAX_BUFFER = 5 * 1024 * 1024  # 5MB
@@ -25,14 +24,6 @@ class TCPStreamReassembler:
         self._pending = {"forward": {}, "backward": {}}
 
     def feed(self, direction, payload, sequence=None):
-        """Add a payload segment and return every newly complete HTTP message."""
-        """
-        Them du lieu TCP moi vao buffer cua 1 chieu. Tra ve list cac khoi
-        byte da la 1 HTTP message HOAN CHINH (co the > 1 neu server/client
-        gui nhieu request/response lien tiep tren cung 1 ket noi keep-alive).
-        Phan con thieu (message chua nhan het) van duoc giu lai trong buffer
-        cho lan feed() ke tiep.
-        """
         if not payload:
             return []
 
@@ -61,7 +52,7 @@ class TCPStreamReassembler:
 
             total_length = self._message_length(header_section, body_start, buf)
             if total_length is None:
-                break  # response close-delimited: only FIN marks its end
+                break  
 
             if len(buf) < total_length:
                 break  # Header da xong nhung body chua den du, cho them
@@ -76,7 +67,7 @@ class TCPStreamReassembler:
         return complete_messages
 
     def _order_payload(self, direction, payload, sequence):
-        """Reorder TCP segments and discard retransmitted/overlapping bytes."""
+        
         if sequence is None:
             return payload
         sequence &= 0xffffffff
@@ -98,7 +89,6 @@ class TCPStreamReassembler:
             return bytes(ready)
 
         if distance < 0x80000000:
-            # A future segment; cap queued data against malformed gaps/floods.
             pending = self._pending[direction]
             if len(pending) < 128 and sum(map(len, pending.values())) + len(payload) <= self.MAX_BUFFER:
                 pending.setdefault(sequence, payload)
@@ -106,20 +96,20 @@ class TCPStreamReassembler:
 
         overlap = (expected - sequence) & 0xffffffff
         if overlap >= len(payload):
-            return b""  # complete retransmission
+            return b"" 
         payload = payload[overlap:]
         self._next_seq[direction] = (expected + len(payload)) & 0xffffffff
         return payload
 
     def flush(self, direction):
-        """Return residual bytes on FIN (notably close-delimited responses)."""
+        
         data = self._buffers.get(direction, b"")
         self._buffers[direction] = b""
         return [data] if data else []
 
     @classmethod
     def _message_length(cls, header_section, body_start, buf):
-        """Return framed message length, or None for a FIN-delimited response."""
+        
         content_length = cls._extract_content_length(header_section)
         text = header_section.decode("iso-8859-1", errors="replace")
         transfer = _TRANSFER_ENCODING_RE.search(text)
@@ -134,8 +124,8 @@ class TCPStreamReassembler:
             code = int(status.group(1))
             if 100 <= code < 200 or code in (204, 304):
                 return body_start
-            return None  # close-delimited response
-        return body_start  # ordinary request without a body
+            return None  
+        return body_start 
 
     @staticmethod
     def _chunked_end(buf, body_start):

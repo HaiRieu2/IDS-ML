@@ -16,12 +16,6 @@ from config.path import CONFIG_DATA
 
 
 class LiveCapture:  
-    """Capture packets, turn them into sessions, then emit closed sessions.
-
-    Both Scapy live traffic and offline PCAP traffic use this class. Detection
-    itself is injected through ``on_session`` so the capture layer stays
-    separate from detector implementation.
-    """
 
     def __init__(
         self,
@@ -88,7 +82,6 @@ class LiveCapture:
     # Packet callback
 
     def process_packet(self, packet):
-        """Parse one Scapy packet, update its flow, and emit it if now closed."""
 
         try:
 
@@ -120,16 +113,12 @@ class LiveCapture:
 
             session = self.session_builder.add_packet(parsed)
 
-            # add_packet may rotate a long-lived flow or replace one that
-            # exceeded the idle timeout. Emit those completed flow snapshots
-            # before analyzing the newly created flow. Without this drain,
-            # the old flow is marked closed internally but never reaches ML.
             for completed_session in self.session_builder.drain_pending_closed_sessions():
                 self._emit_session(completed_session)
 
             self._log_packet(parsed)
 
-            # 4. Save/expire periodically, then analyze a just-closed session.
+
             self._maybe_autosave()
             if session["_closed"]:
                 snapshot = self.session_builder.snapshot(session)
@@ -313,25 +302,14 @@ class LiveCapture:
         self.save_session_counter()
         self.session_builder.clear_closed_sessions()
 
-    # =================================================
-    # Đọc từ file pcap có sẵn (offline), hữu ích cho việc
-    # test lại dataset/pcap mẫu thay vì phải bắt live traffic.
-    # =================================================
 
     def read_pcap(self, pcap_path):
-        """Replay a PCAP through the same parser and session builder as live."""
 
         print(f"[+] Reading pcap file: {pcap_path}")
 
-        # Stream packets one by one. rdpcap() materializes the entire capture
-        # in memory, which is costly for large CIC-IDS attack PCAPs; the
-        # streaming reader still feeds every packet through the exact same
-        # process_packet path used by live capture.
+
         self.pcap_packets_read = 0
-        # Scapy treats strings as file paths, but treats arbitrary objects as
-        # already-open file handles. pathlib.Path is not a file handle and
-        # has no .read(), so normalize PathLike inputs before constructing the
-        # reader (the dashboard passes a WindowsPath here).
+        
         with PcapReader(os.fspath(pcap_path)) as packets:
             for packet in packets:
                 self.pcap_packets_read += 1
@@ -364,10 +342,7 @@ class LiveCapture:
 
         return self.session_builder.get_sessions(only_closed=only_closed)
 
-    # =================================================
-    # Save sessions to JSON
-    # =================================================
-
+   
     def save_sessions(self, only_closed=True):
 
         sessions = self.get_sessions(only_closed=only_closed)

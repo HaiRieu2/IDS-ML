@@ -1,10 +1,7 @@
-"""Convert the project's session schema into the CIC feature vector."""
+
 
 from ids.detectors.ml.features import CIC_FEATURES
 
-
-# The values use the same units as CIC-IDS-2017: durations/IAT in microseconds,
-# packet/byte rates per second, and packet lengths in bytes.
 
 def feature_extractor(session):
     """Return all CIC fields in the exact model-training order."""

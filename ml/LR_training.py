@@ -107,7 +107,6 @@ def train_request_model(csv_path=DEFAULT_DATASET, model_path=DEFAULT_MODEL):
     print("Số mẫu mỗi nhãn:")
     print(data["label"].value_counts().sort_index().to_string())
 
-    # Chia 80% để train và 20% để đánh giá; stratify giữ tỷ lệ nhãn gần nhau.
     x_train, x_test, y_train, y_test = train_test_split(
         data["request_text"],
         data["label"],
@@ -116,7 +115,6 @@ def train_request_model(csv_path=DEFAULT_DATASET, model_path=DEFAULT_MODEL):
         stratify=data["label"],
     )
 
-    # Train trên 80%; giữ nguyên model này để lưu và dùng trong IDS.
     model = build_model()
     print("\nĐang train model trên 80% dữ liệu...", flush=True)
     model.fit(x_train, y_train)
@@ -146,7 +144,6 @@ def train_request_model(csv_path=DEFAULT_DATASET, model_path=DEFAULT_MODEL):
 
 
 class Tee:
-    """Ghi nội dung print đồng thời ra terminal và file log."""
 
     def __init__(self, *streams):
         self.streams = streams
@@ -163,14 +160,12 @@ class Tee:
 
 
 def main():
-    # Cho phép đổi dataset, model đầu ra hoặc log khi chạy từ terminal.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     parser.add_argument("--output", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--log", type=Path, default=DEFAULT_LOG)
     args = parser.parse_args()
 
-    # Tạo thư mục log nếu chưa có và ghi tiến trình ra cả hai nơi.
     args.log.parent.mkdir(parents=True, exist_ok=True)
     with args.log.open("w", encoding="utf-8", newline="\n") as log_file:
         with redirect_stdout(Tee(sys.stdout, log_file)):

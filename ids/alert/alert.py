@@ -26,7 +26,7 @@ _cooldown_override = ContextVar("ids_alert_cooldown", default=None)
 
 @contextmanager
 def isolated_alert_output(path):
-    """Route alerts from one offline PCAP to its own JSONL and cooldown map."""
+
     output_token = _alert_output_override.set(path)
     cooldown_token = _cooldown_override.set({})
     try:
@@ -37,10 +37,6 @@ def isolated_alert_output(path):
 
 
 def _is_in_cooldown(dedup_key, src_ip):
-    """
-    True neu (dedup_key, src_ip) vua duoc canh bao trong ALERT_COOLD    OWN_SECONDS
-    giay gan day (nen bo qua lan nay). Thread-safe.
-    """
     now = time.time()
     key = (dedup_key, src_ip) #(DoS,192.168.1.1) 
 
@@ -55,11 +51,6 @@ def _is_in_cooldown(dedup_key, src_ip):
 
 
 def get_alert_id():
-    """
-    Sinh alert_id tang dan (doc + ghi file dem).
-    Dat trong _alert_lock de tranh 2 thread doc/ghi file dem cung luc
-    lam trung alert_id hoac hong noi dung file (loi cu khong co lock).
-    """
     with _alert_lock:
         counter = 0
         if os.path.exists(ALERT_COUNTER_FILE):
@@ -89,16 +80,7 @@ def save_alert_to_file(alert_data):
 
 
 def _make_and_save_alert(src_ip, attack_type, engine, severity, evidence, dedup_key=None):
-    """
-    Ham dung chung cho tat ca loai alert - thay the cho ~8 ham gan nhu
-    giong het nhau (chi khac attack_type) truoc day.
 
-    dedup_key: khoa dung de chong trung lap (mac dinh = attack_type neu
-    khong truyen). Cac loai DoS deu co attack_type = "DoS" nhu ban goc,
-    nhung dedup_key rieng cho tung loai (SYN/UDP/ICMP/HTTP/Connection) de
-    1 loai tan cong khong "nuot mat" (bo qua) alert cua loai khac tren
-    cung 1 src_ip.
-    """
 
     key = dedup_key or attack_type
 

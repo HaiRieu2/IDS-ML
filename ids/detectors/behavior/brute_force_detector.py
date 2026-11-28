@@ -1,6 +1,4 @@
-"""
-Phat hien Brute Force qua HTTP login (mac dinh: POST /login tra ve 401).
-"""
+
 
 from ids.alert.alert import alert_detect_brute_force
 
@@ -36,9 +34,6 @@ def detect_brute_force(sessions, rules, window_seconds=120):
                 login_failed_count += 1
                 failed_logins[src_ip] = failed_logins.get(src_ip, 0) + 1
 
-    # --- CAC KIEM TRA NAY DAT NGOAI VONG LAP FOR (duyet xong moi ket luan) ---
-
-    # 1. IP nao vuot nguong so lan dang nhap that bai
     for src_ip, count in failed_logins.items():
         if count > MAX_FAILED_LOGINS:
             evidence = f"IP {src_ip} co {count} lan dang nhap that bai (nguong cho phep: {MAX_FAILED_LOGINS})"

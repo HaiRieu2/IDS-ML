@@ -8,11 +8,7 @@ import pandas as pd
 from .features import CIC_FEATURES
 MODEL_PATH = MACHINE_LEARNING_DIR/("rf_model.pkl")
 model = joblib.load(MODEL_PATH)
-# LiveCapture/Flask invokes inference from its packet-processing thread. Using
-# joblib workers for one flow at a time is slower and triggers scikit-learn's
-# configuration-propagation warning on each predict/predict_proba call. A
-# single worker keeps the same trained trees and predictions without that
-# per-flow parallel overhead.
+
 model.set_params(n_jobs=1)
 
 def ml_engine(session):
@@ -23,9 +19,7 @@ def ml_engine(session):
             "Hãy huấn luyện lại bằng `python -m ml.rf_training`."
         )
 
-    # CICFlowMeter's CSV exporter omits flows with one or fewer packets.
-    # Keep those tiny sessions available to behavior/signature engines, but do
-    # not feed feature vectors to a model trained on CICFlowMeter CSV rows.
+   
     packet_count = int(session.get("packets", {}).get("total", 0) or 0)
     if packet_count <= 1:
         print("[ML] Skip flow with <= 1 packet (not present in CICFlowMeter training rows).")
@@ -52,8 +46,7 @@ def ml_engine(session):
             confidence = float(predicted_probability)
             with open(MACHINE_LEARNING_DIR.parent / "config" / "rules.json", encoding="utf-8") as f:
                 threshold = float(json.load(f).get("ML_ALERT_THRESHOLD", 0.30))
-            # Recall-oriented backstop: surface a plausible attack even when
-            # the model's winning class is BENIGN. This trades precision for recall.
+           
             if result.upper() == "BENIGN" and attack_probability >= threshold:
                 result = attack_label
                 confidence = attack_probability

@@ -10,7 +10,6 @@ def normalize_payload(payload):
         return ""
     payload = str(payload)
     from urllib.parse import unquote
-    #Decode URL-encoded characters
     for _ in range(3):
         payload = unquote(payload)
     #Chuyển payload về chữ thường

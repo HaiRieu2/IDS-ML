@@ -1,4 +1,4 @@
-"""Run the TF-IDF/Logistic Regression model on parsed HTTP requests."""
+
 
 import logging
 from pathlib import Path
@@ -16,7 +16,6 @@ _warned_missing_model = False
 
 
 def format_request_text(method, uri, body=""):
-    """Match the dataset's `method + space + URI + space + body` format."""
     method = str(method or "").strip()
     uri = str(uri or "").strip()
     body = str(body or "").strip()
@@ -46,7 +45,7 @@ def _load_model():
 
 
 def request_text_engine(session, rules=None):
-    """Classify each request, alerting when its strongest attack score reaches threshold."""
+   
     http = session.get("http") or {}
     if not http.get("is_http"):
         return []

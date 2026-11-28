@@ -6,7 +6,7 @@ ALERTS_FILE = PROJECT_ROOT / "logs" / "alerts.json"
 
 
 def read_alerts():
-    """Read alerts stored as JSON Lines, or a JSON array/object."""
+    """Read alerts stored as JSON Lines"""
     if not ALERTS_FILE.exists():
         return []
     raw = ALERTS_FILE.read_text(encoding="utf-8-sig").strip()

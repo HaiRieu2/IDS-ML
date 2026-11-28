@@ -161,7 +161,7 @@ def extract_http_request(payload):
     result["transactions"][0]["request"]["payload"]["length"] = len(parsed.query) + len(body)
     result["transactions"][0]["request"]["payload"]["parameter_count"] = parameter_count
 
-    # Special characters
+    
 
     special_chars = r"""'";<>(){}[]=-"""
 
@@ -172,7 +172,7 @@ def extract_http_request(payload):
 
     result["transactions"][0]["request"]["payload"]["special_character_count"] = special_count
 
-    # URL encoded characters
+    
 
     encoded = re.findall(r"%[0-9a-fA-F]{2}", uri + body)
 
@@ -183,13 +183,6 @@ def extract_http_request(payload):
 # HTTP Response
 
 def extract_http_response(payload):
-    """Parse one HTTP response message into the common transaction schema."""
-
-    """
-    HTTP/1.1 200 OK
-    Content-Type: text/html
-    Content-Length: 512
-    """
 
     result = {
         "is_http": False,
@@ -282,7 +275,6 @@ def _parse_headers(lines):
     return headers
 
 def parse_packet(packet):
-    """Normalize a Scapy packet into the dictionary consumed by SessionBuilder."""
 
     ip_layer = get_ip_layer(packet)
     if ip_layer is None:
@@ -294,15 +286,12 @@ def parse_packet(packet):
 
     timestamp = get_timestamp(packet)
 
-    # CICFlowMeter counts the network packet, excluding Ethernet framing.
+    
     packet_length = len(ip_layer)
 
     result = {
         "timestamp": timestamp,
-        # CICFlowMeter's PacketReader uses timestampInMicros(). Keep the
-        # integer microsecond value alongside seconds (used by session expiry
-        # and wall-clock displays) so feature calculations do not inherit
-        # floating-point epoch timestamp noise.
+        
         "cic_timestamp_us": int(round(timestamp * 1_000_000)),
 
         "src_ip": ip_layer.src,
@@ -314,8 +303,7 @@ def parse_packet(packet):
         "protocol": protocol,
 
         "packet_length": packet_length,
-        # CICFlowMeter's packet/flow byte features are based on the transport
-        # payload length (TCP/UDP), not the complete IP packet length above.
+      
         "payload_length": 0,
         "transport_header_length": 0,
 

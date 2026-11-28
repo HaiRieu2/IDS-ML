@@ -1,4 +1,4 @@
-"""Dispatcher for payload-pattern detectors."""
+
 
 from ids.detectors.signature.sqli_detector import detect_sqli
 from ids.detectors.signature.xss_detector import detect_xss

@@ -23,15 +23,6 @@ class IPDefragmenter:
         return (ip_layer.src, ip_layer.dst, ip_layer.proto, ip_layer.id)
 
     def process(self, packet):
-        """
-        Tra ve:
-          - packet goc, neu khong bi phan manh (truong hop thong thuong,
-            khong ton chi phi xu ly them)
-          - 1 packet da duoc ghep day du, khi vua nhan fragment giup hoan
-            tat 1 nhom
-          - None, neu day la 1 fragment nhung nhom chua du de ghep (phai
-            cho them fragment khac)
-        """
         if IP not in packet:
             return packet  # Khong phai IPv4 -> khong xu ly o day
 

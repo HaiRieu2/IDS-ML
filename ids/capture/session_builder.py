@@ -17,7 +17,6 @@ def _synchronized(method):
 
 
 class SessionBuilder:
-    """Group parsed packets into bidirectional flows and compute CIC features."""
 
     # Gioi han so transaction giu lai moi session (chong phinh bo nho
     # voi cac ket noi keep-alive dai)
@@ -32,10 +31,6 @@ class SessionBuilder:
 
         self._active_by_flow = {}
 
-        # Sessions closed while a packet arrives (flow rotation or an idle
-        # timeout) must still be delivered to LiveCapture's detector callback.
-        # Keep clean snapshots here because clear_closed_sessions may remove
-        # their mutable records during the next autosave cycle.
         self._pending_closed_sessions = []
 
         self.session_counter = 0
@@ -48,13 +43,11 @@ class SessionBuilder:
 
     @staticmethod
     def _empty_stats():
-        """Create a running sample-statistics accumulator."""
         return {"count": 0, "total": 0.0, "mean": 0.0, "m2": 0.0,
                 "min": None, "max": None}
 
     @staticmethod
     def _add_stat(stats, value):
-        """Update count, sum, min/max, mean, and variance in one pass."""
         value = float(value)
         stats["count"] += 1
         stats["total"] += value
@@ -68,14 +61,12 @@ class SessionBuilder:
 
     @staticmethod
     def _stat_std(stats):
-        """CICFlowMeter SummaryStatistics uses sample standard deviation."""
+
         if stats["count"] < 2:
             return 0.0
         return math.sqrt(max(0.0, stats["m2"]) / (stats["count"] - 1))
 
-    # =================================================
-    # Session ID / flow key
-    # =================================================
+
 
     def _new_session_id(self):
         self.session_counter += 1
@@ -92,9 +83,7 @@ class SessionBuilder:
 
         return (endpoints[0], endpoints[1], packet["protocol"])
 
-    # =================================================
-    # Tao session
-    # =================================================
+
 
     def _create_session(self, packet, forward_key=None, prev_session_id=None):
 
@@ -229,7 +218,7 @@ class SessionBuilder:
                 "_state": "active",  # active | closed | timed_out
             },
 
-            # ---- Internal (khong xuat ra get_sessions()) ----
+            # ----(khong xuat ra get_sessions()) ----
             "_forward_key": forward_key or (packet["src_ip"], packet["src_port"]),
             "_last_seen": timestamp,
             "_fin_seen": set(),

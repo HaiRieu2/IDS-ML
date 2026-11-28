@@ -1,4 +1,4 @@
-"""The shared 61-feature CICFlowMeter schema used by training and inference."""
+
 
 CIC_FEATURES = (
     "Destination Port",
