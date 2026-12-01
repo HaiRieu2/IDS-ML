@@ -18,12 +18,10 @@ def _consume_packet_queue(capture):
         except Exception as exc:
             print(f"[ERROR] Packet worker: {exc}")
         finally:
-            # Queue.join() waits for this signal for every dequeued packet.
             capture.packet_queue.task_done()
 
 
 def _parse_args():
-    """Parse capture settings shared by the CLI live and PCAP modes."""
     parser = argparse.ArgumentParser(description="IDS live and PCAP capture")
     parser.add_argument("-i", "--interface", default=None, help="Network interface")
     parser.add_argument(
@@ -42,7 +40,7 @@ def _parse_args():
 
 
 def main():
-    """Load rules, choose an input mode, and run the shared detection pipeline."""
+
     args = _parse_args()
     rules_path = CONFIG_DATA / "rules.json"
     with rules_path.open("r", encoding="utf-8") as rules_file:
@@ -54,7 +52,6 @@ def main():
         session_timeout=args.timeout,
         max_session_duration=args.max_duration,
         on_session=lambda session: process_closed_session(session, rules),
-        # main() drains the packet queue before finalizing live flows.
         flush_on_stop=False,
     )
 
@@ -73,7 +70,6 @@ def main():
             try:
                 capture.start()
             finally:
-                # Finish queued packets before finalizing the remaining flows.
                 capture.packet_queue.join()
                 session_count = len(capture.get_sessions())
                 capture.flush()

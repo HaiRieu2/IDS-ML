@@ -1,4 +1,4 @@
-"""Entry point for training the model with the canonical CIC feature schema."""
+
 
 from pathlib import Path
 import sys

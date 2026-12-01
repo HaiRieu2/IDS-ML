@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 Hệ thống NIDS tích hợp ML (Random Forest + Logistic Regression)
 
 Hệ thống hỗ trợ phát hiện real-time và pcap offline
@@ -25,7 +24,3 @@ Chạy web victim:
 
 python -m web.app
 
-=======
-# IDS-ML
-NIDS Ứng dụng ML phát hiện tấn công (XSS,SQLi,BruteForce,DoS)
->>>>>>> a1163517e2150ba51f331e1ee0d02ee6b0e531f4
